@@ -14,11 +14,14 @@ class MainActivity : ComponentActivity() {
             MaterialTheme {
                 // ◀ CAMBIA AQUÍ para probar cada paso:
                 // Paso01_TextFieldScreen()
+                //Calculadora()
+                //EjercicioBasicoTextFieldConteo()
+                ConteoConBoton()
                 // Paso02_CardScreen()
                 // Paso03_LazyColumnScreen()
                 // Paso04_ScaffoldScreen()
                 // Paso05_NavBarScreen()
-                Paso06_DialogosScreen()   // ← paso activo
+                //Paso06_DialogosScreen()   // ← paso activo
             }
         }
     }
