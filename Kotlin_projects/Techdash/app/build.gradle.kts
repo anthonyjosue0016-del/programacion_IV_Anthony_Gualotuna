@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -71,4 +72,28 @@ dependencies {
 
     // Coil para mostrar imágenes
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // Ubicación (Página 18)
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+
+    // Soporte de coroutines para Tasks de Play Services — necesario para .await() en lastLocation
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+
+    // viewModel() composable — necesario para UbicacionViewModel y SensoresViewModel en Compose
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+
+    // Google Maps Compose (para visualizar la ubicación)
+    implementation("com.google.maps.android:maps-compose:6.2.0")
+
+    // Navigation Compose (Integración final Página 18)
+    implementation("androidx.navigation:navigation-compose:2.7.7")
+
+    // DataStore
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    // Room
+    val roomVersion = "2.7.0"
+    implementation("androidx.room:room-runtime:$roomVersion")
+    implementation("androidx.room:room-ktx:$roomVersion")
+    ksp("androidx.room:room-compiler:$roomVersion")
 }
