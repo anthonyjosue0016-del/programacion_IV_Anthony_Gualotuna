@@ -13,10 +13,14 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PermMedia
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Settings
@@ -49,13 +53,16 @@ private data class Destino(
 @Composable
 fun PantallaDashboard(navController: NavController) {
     val destinos = listOf(
-        Destino("permisos",   "Permisos",   "Gestión de permisos",     Icons.Default.Security),
-        Destino("multimedia", "Multimedia", "Cámara, galería y video", Icons.Default.PermMedia),
-        Destino("gps",        "GPS",        "Coordenadas en vivo",     Icons.Default.LocationOn),
-        Destino("sensores",   "Sensores",   "Acelerómetro y luz",      Icons.Default.Sensors),
-        Destino("hardware",   "Hardware",   "Dashboard unificado",     Icons.Default.Dashboard),
-        Destino("ajustes",    "Ajustes",    "Tema, nombre y fuente",   Icons.Default.Settings)
-        // ← Checkpoint 2 añade "tareas" aquí
+        Destino("permisos",       "Permisos",       "Gestión de permisos",      Icons.Default.Security),
+        Destino("multimedia",     "Multimedia",     "Cámara, galería y video",  Icons.Default.PermMedia),
+        Destino("gps",            "GPS",            "Coordenadas en vivo",      Icons.Default.LocationOn),
+        Destino("sensores",       "Sensores",       "Acelerómetro y luz",       Icons.Default.Sensors),
+        Destino("hardware",       "Hardware",       "Dashboard unificado",      Icons.Default.Dashboard),
+        Destino("ajustes",        "Ajustes",        "Tema, nombre y fuente",    Icons.Default.Settings),
+        Destino("tareas",         "Tareas",         "Lista de tareas con Room", Icons.Default.CheckBox),
+        Destino("notificaciones", "Notif. Locales", "Canales y alertas",        Icons.Default.Notifications),
+        Destino("config_fcm",     "Push FCM",       "Token y suscripciones",    Icons.Default.MarkEmailUnread),
+        Destino("streaming",      "Streaming",      "Video y audio online",     Icons.Default.PlayCircle)
     )
 
     Scaffold(
@@ -98,7 +105,7 @@ fun PantallaDashboard(navController: NavController) {
                 textAlign = TextAlign.Center
             )
             Text(
-                "Páginas 16 a 19",
+                "Persistencia, Notificaciones y Streaming",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center

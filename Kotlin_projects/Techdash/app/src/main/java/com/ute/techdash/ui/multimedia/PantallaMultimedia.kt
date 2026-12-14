@@ -88,22 +88,31 @@ fun PantallaMultimedia() {
     val launcherImagen = rememberLauncherForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(maxItems = 10)
     ) { uris ->
-        galeriaItems = galeriaItems + uris.map { ItemMedia.Imagen(it) }
+        if (uris.isNotEmpty()) {
+            val nuevasImagenes = uris.map { ItemMedia.Imagen(it) }
+            galeriaItems = galeriaItems + nuevasImagenes
+            mediaSeleccionado = nuevasImagenes.lastOrNull()
+        }
     }
 
     // PhotoPicker — videos
     val launcherVideo = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri ->
-        uri?.let { galeriaItems = galeriaItems + ItemMedia.Video(it) }
+        uri?.let {
+            val nuevoVideo = ItemMedia.Video(it)
+            galeriaItems = galeriaItems + nuevoVideo
+            mediaSeleccionado = nuevoVideo
+        }
     }
 
     // Si se está mostrando la cámara, ocupa toda la pantalla
     if (mostrarCamara) {
         PantallaCamara(
             onFotoTomada = { uri ->
-                galeriaItems    = galeriaItems + ItemMedia.Imagen(uri)
-                mediaSeleccionado = ItemMedia.Imagen(uri)
+                val nuevaFoto = ItemMedia.Imagen(uri)
+                galeriaItems    = galeriaItems + nuevaFoto
+                mediaSeleccionado = nuevaFoto
                 mostrarCamara   = false
             },
             onCerrar = { mostrarCamara = false }
@@ -128,8 +137,8 @@ fun PantallaMultimedia() {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 // Cámara
                 Button(
@@ -139,11 +148,12 @@ fun PantallaMultimedia() {
                             android.Manifest.permission.CAMERA
                         )
                     },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
                 ) {
-                    Icon(Icons.Default.CameraAlt, null)
+                    Icon(Icons.Default.CameraAlt, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Cámara")
+                    Text("Cámara", maxLines = 1, softWrap = false)
                 }
 
                 // Galería imágenes
@@ -155,11 +165,12 @@ fun PantallaMultimedia() {
                             )
                         )
                     },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
                 ) {
-                    Icon(Icons.Default.PhotoLibrary, null)
+                    Icon(Icons.Default.PhotoLibrary, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Galería")
+                    Text("Galería", maxLines = 1, softWrap = false)
                 }
 
                 // Video
@@ -171,11 +182,12 @@ fun PantallaMultimedia() {
                             )
                         )
                     },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
                 ) {
-                    Icon(Icons.Default.VideoLibrary, null)
+                    Icon(Icons.Default.VideoLibrary, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Video")
+                    Text("Video", maxLines = 1, softWrap = false)
                 }
             }
 

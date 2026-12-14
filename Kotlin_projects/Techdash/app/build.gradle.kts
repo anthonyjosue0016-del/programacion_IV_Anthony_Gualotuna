@@ -65,10 +65,16 @@ dependencies {
     implementation("androidx.camera:camera-view:$cameraxVersion")
     implementation("androidx.camera:camera-video:$cameraxVersion")
 
-    // Media3 / ExoPlayer para reproducción de video
+    // Media3 / ExoPlayer para reproducción de video y audio streaming
     val media3Version = "1.5.1"
     implementation("androidx.media3:media3-exoplayer:$media3Version")
+    implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
+    implementation("androidx.media3:media3-exoplayer-dash:$media3Version")
+    implementation("androidx.media3:media3-session:$media3Version")
     implementation("androidx.media3:media3-ui:$media3Version")
+
+    // Firebase (FCM)
+    implementation("com.google.firebase:firebase-messaging-ktx:24.1.0")
 
     // Coil para mostrar imágenes
     implementation("io.coil-kt:coil-compose:2.7.0")
