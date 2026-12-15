@@ -1,4 +1,4 @@
-package com.shopapp.domain.model
+package com.gualotuna.shopapp.domain.model
 
 data class Product(
     val id: Int,
