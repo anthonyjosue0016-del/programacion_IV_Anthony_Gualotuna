@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.gualotuna.shopapp.domain.model.LoggedUser
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -38,6 +39,18 @@ class TokenDataStore @Inject constructor(
 
     val isLoggedIn: Flow<Boolean> = accessToken.map { !it.isNullOrBlank() }
     val isStaff: Flow<Boolean> = context.dataStore.data.map { it[KEY_IS_STAFF] == true }
+
+    // El usuario y los tokens deben pertenecer siempre a la misma sesión.
+    suspend fun saveSession(access: String, refresh: String, user: LoggedUser) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_ACCESS] = access
+            prefs[KEY_REFRESH] = refresh
+            prefs[KEY_USER_ID] = user.id
+            prefs[KEY_USERNAME] = user.username
+            prefs[KEY_EMAIL] = user.email
+            prefs[KEY_IS_STAFF] = user.isStaff
+        }
+    }
 
     suspend fun saveTokens(access: String, refresh: String) {
         context.dataStore.edit { prefs ->

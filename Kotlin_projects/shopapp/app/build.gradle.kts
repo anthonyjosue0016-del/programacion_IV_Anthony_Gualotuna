@@ -22,11 +22,11 @@ val apiBaseUrl = localProperties.getProperty(
 )
 
 android {
-    namespace = "com.gualotuna"
+    namespace = "com.gualotuna.shopapp"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.gualotuna"
+        applicationId = "com.gualotuna.shopapp"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
