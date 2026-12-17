@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.outlined.AddShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -37,6 +38,7 @@ import java.util.Locale
 fun HomeScreen(
     onProductClick: (Int) -> Unit,
     onCatalogClick: () -> Unit,
+    onAddToCart: (Product) -> Unit,
     viewModel: CatalogViewModel = hiltViewModel(),
     onCategoryClick: (Int) -> Unit = { onCatalogClick() },
 ) {
@@ -105,7 +107,12 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     row.forEach { product ->
-                        ProductCard(product, { onProductClick(product.id) }, Modifier.weight(1f))
+                        ProductCard(
+                            product = product,
+                            onClick = { onProductClick(product.id) },
+                            onAddToCart = { onAddToCart(product) },
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
@@ -161,6 +168,7 @@ private fun CategoryChip(name: String, count: Int, onClick: () -> Unit) {
 fun ProductCard(
     product: Product,
     onClick: () -> Unit,
+    onAddToCart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -184,7 +192,14 @@ fun ProductCard(
                 } else {
                     Text("📦", fontSize = 36.sp)
                 }
-                if (!product.inStock) {
+                if (product.inStock && product.stock > 0) {
+                    FilledIconButton(
+                        onClick = onAddToCart,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+                    ) {
+                        Icon(Icons.Outlined.AddShoppingCart, "Añadir ${product.name} al carrito")
+                    }
+                } else {
                     Box(
                         modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter)
                             .background(Error.copy(alpha = 0.85f)).padding(4.dp),

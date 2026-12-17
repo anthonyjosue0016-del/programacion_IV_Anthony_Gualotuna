@@ -1,6 +1,8 @@
 package com.gualotuna.shopapp.presentation.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -41,7 +43,7 @@ fun BottomNavBar(
         BottomNavItem(Screen.Home, "Inicio", Icons.Outlined.Home, Icons.Filled.Home),
         BottomNavItem(Screen.Catalog, "Catálogo", Icons.Outlined.GridView, Icons.Filled.GridView),
         BottomNavItem(Screen.Cart, "Carrito", Icons.Outlined.ShoppingCart, Icons.Filled.ShoppingCart, cartCount),
-        BottomNavItem(Screen.Orders, "Pedidos", Icons.Outlined.ReceiptLong, Icons.Filled.ReceiptLong),
+        BottomNavItem(Screen.Orders, "Pedidos", Icons.AutoMirrored.Outlined.ReceiptLong, Icons.AutoMirrored.Filled.ReceiptLong),
         BottomNavItem(Screen.Profile, "Perfil", Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle),
     )
     val entry by navController.currentBackStackEntryAsState()

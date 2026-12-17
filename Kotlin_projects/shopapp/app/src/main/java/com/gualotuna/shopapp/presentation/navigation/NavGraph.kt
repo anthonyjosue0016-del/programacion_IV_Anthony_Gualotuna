@@ -2,8 +2,6 @@ package com.gualotuna.shopapp.presentation.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -18,6 +16,8 @@ import com.gualotuna.shopapp.presentation.components.LoadingScreen
 import com.gualotuna.shopapp.presentation.ui.auth.AuthUiState
 import com.gualotuna.shopapp.presentation.ui.auth.LoginScreen
 import com.gualotuna.shopapp.presentation.ui.auth.RegisterScreen
+import com.gualotuna.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
+import com.gualotuna.shopapp.presentation.ui.uipublic.product.ProductDetailScreen
 import com.gualotuna.shopapp.presentation.ui.uipublic.catalog.CatalogScreen
 import com.gualotuna.shopapp.presentation.ui.uipublic.home.HomeScreen
 import com.gualotuna.shopapp.presentation.viewmodel.AuthViewModel
@@ -42,6 +42,18 @@ private val tabs = setOf(Screen.Home.route, Screen.Catalog.route, Screen.Orders.
 private val privateRoutes = setOf(Screen.Orders.route, Screen.Profile.route)
 private val productRoute = Screen.Product()
 
+internal fun sessionDestination(isStaff: Boolean?): Screen = when (isStaff) {
+    null -> Screen.Login
+    true -> Screen.AdminDashboard
+    false -> Screen.Home
+}
+
+internal fun redirectFor(route: String?, isStaff: Boolean?): Screen? = when {
+    route in privateRoutes && isStaff == null -> Screen.Login
+    route == Screen.AdminDashboard.route && isStaff != true -> sessionDestination(isStaff)
+    else -> null
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NavGraphContent(authViewModel: AuthViewModel, cartViewModel: CartViewModel) {
@@ -51,15 +63,19 @@ private fun NavGraphContent(authViewModel: AuthViewModel, cartViewModel: CartVie
     val entry by navController.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     var pendingCategory by rememberSaveable { mutableStateOf<Int?>(null) }
+    var showCart by rememberSaveable { mutableStateOf(false) }
+    var confirmedOrderId by rememberSaveable { mutableStateOf<Int?>(null) }
+    val snackbar = remember { SnackbarHostState() }
 
-    // El destino inicial no cambia al iniciar o cerrar sesión.
-    val startDestination = remember {
-        when (user?.isStaff) {
-            null -> Screen.Login.route
-            true -> Screen.AdminDashboard.route
-            false -> Screen.Home.route
+    LaunchedEffect(confirmedOrderId) {
+        confirmedOrderId?.let {
+            snackbar.showSnackbar("Pedido #$it confirmado")
+            confirmedOrderId = null
         }
     }
+
+    // El destino inicial no cambia al iniciar o cerrar sesión.
+    val startDestination = rememberSaveable { sessionDestination(user?.isStaff).route }
 
     fun replaceStack(screen: Screen) {
         if (navController.currentDestination?.route == screen.route) return
@@ -70,35 +86,36 @@ private fun NavGraphContent(authViewModel: AuthViewModel, cartViewModel: CartVie
     }
 
     fun onAuthenticated(staff: Boolean) {
-        replaceStack(if (staff) Screen.AdminDashboard else Screen.Home)
+        replaceStack(sessionDestination(staff))
     }
 
     fun openProduct(id: Int) {
         navController.navigate(productRoute.createRoute(id)) { launchSingleTop = true }
     }
 
-    var hadSession by remember { mutableStateOf(user != null) }
+    var hadSession by rememberSaveable { mutableStateOf(user != null) }
     LaunchedEffect(user, route) {
+        val redirect = redirectFor(route, user?.isStaff)
         when {
             hadSession && user == null -> {
+                pendingCategory = null
+                showCart = false
+                confirmedOrderId = null
                 cartViewModel.clearCart()
                 replaceStack(Screen.Login)
             }
-            user == null && route in privateRoutes -> {
+            redirect == Screen.Login && route in privateRoutes -> {
                 navController.navigate(Screen.Login.route) {
                     popUpTo(Screen.Home.route)
                     launchSingleTop = true
                 }
             }
-            route == Screen.AdminDashboard.route && user?.isStaff != true ->
-                replaceStack(if (user == null) Screen.Login else Screen.Home)
+            redirect != null -> replaceStack(redirect)
         }
         hadSession = user != null
     }
 
     val title = when (route) {
-        productRoute.route -> "Detalle de producto"
-        Screen.Cart.route -> "Carrito"
         Screen.Orders.route -> "Mis pedidos"
         Screen.Profile.route -> "Mi perfil"
         Screen.AdminDashboard.route -> "Administración"
@@ -107,18 +124,10 @@ private fun NavGraphContent(authViewModel: AuthViewModel, cartViewModel: CartVie
 
     Scaffold(
         containerColor = Surface,
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            if (title != null) {
-                TopAppBar(
-                    title = { Text(title) },
-                    navigationIcon = {
-                        if (route == productRoute.route || route == Screen.Cart.route) {
-                            IconButton(onClick = { navController.popBackStack() }) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
-                            }
-                        }
-                    },
-                )
+            if (title != null && redirectFor(route, user?.isStaff) == null) {
+                TopAppBar(title = { Text(title) })
             }
         },
         bottomBar = {
@@ -126,11 +135,26 @@ private fun NavGraphContent(authViewModel: AuthViewModel, cartViewModel: CartVie
                 BottomNavBar(
                     navController = navController,
                     cartCount = cartCount,
-                    onCartClick = { navController.navigate(Screen.Cart.route) { launchSingleTop = true } },
+                    onCartClick = { showCart = true },
                 )
             }
         },
     ) { padding ->
+        if (showCart) {
+            CartBottomSheet(
+                cartViewModel = cartViewModel,
+                isAuthenticated = user != null,
+                onDismiss = { showCart = false },
+                onLoginRequired = {
+                    showCart = false
+                    navController.navigate(Screen.Login.route) { launchSingleTop = true }
+                },
+                onOrderSuccess = { orderId ->
+                    confirmedOrderId = orderId
+                    showCart = false
+                },
+            )
+        }
         NavHost(
             navController = navController,
             startDestination = startDestination,
@@ -168,6 +192,7 @@ private fun NavGraphContent(authViewModel: AuthViewModel, cartViewModel: CartVie
             composable(Screen.Home.route) {
                 HomeScreen(
                     onProductClick = ::openProduct,
+                    onAddToCart = cartViewModel::addItem,
                     onCatalogClick = { navController.openTab(Screen.Catalog) },
                     onCategoryClick = {
                         pendingCategory = it
@@ -179,24 +204,26 @@ private fun NavGraphContent(authViewModel: AuthViewModel, cartViewModel: CartVie
                 val catalog: CatalogViewModel = hiltViewModel()
                 LaunchedEffect(pendingCategory) {
                     pendingCategory?.let {
-                        catalog.setCategory(it)
+                        catalog.setCategory(it, clearSearch = true)
                         pendingCategory = null
                     }
                 }
-                CatalogScreen(onProductClick = ::openProduct, viewModel = catalog)
+                CatalogScreen(
+                    onProductClick = ::openProduct,
+                    onAddToCart = cartViewModel::addItem,
+                    viewModel = catalog,
+                )
             }
             composable(
                 route = productRoute.route,
                 arguments = listOf(navArgument("id") { type = NavType.IntType }),
-            ) {
-                LoadingScreen("Detalle de producto — M5")
-            }
-            composable(Screen.Cart.route) {
-                if (user == null) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Carrito — M5", style = MaterialTheme.typography.titleMedium)
-                    }
-                } else ScreenWithLogout("Carrito — M5", authViewModel::logout)
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+                ProductDetailScreen(
+                    productId = id,
+                    onBack = { navController.popBackStack() },
+                    cartViewModel = cartViewModel,
+                )
             }
             composable(Screen.Orders.route) {
                 if (user != null) ScreenWithLogout("Mis pedidos — M6", authViewModel::logout)

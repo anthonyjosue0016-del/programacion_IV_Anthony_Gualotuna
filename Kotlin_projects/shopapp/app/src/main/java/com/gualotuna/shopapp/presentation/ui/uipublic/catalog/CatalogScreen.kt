@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.gualotuna.shopapp.domain.model.Product
 import com.gualotuna.shopapp.presentation.components.ErrorScreen
 import com.gualotuna.shopapp.presentation.ui.uipublic.home.ProductCard
 import com.gualotuna.shopapp.presentation.viewmodel.CatalogViewModel
@@ -39,11 +40,12 @@ private val orderOptions = listOf(
 @Composable
 fun CatalogScreen(
     onProductClick: (Int) -> Unit,
+    onAddToCart: (Product) -> Unit,
     viewModel: CatalogViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    val gridState = rememberLazyGridState()
-    val nearEnd by remember {
+    val gridState = key(state.search, state.selectedCategory, state.ordering) { rememberLazyGridState() }
+    val nearEnd by remember(gridState) {
         derivedStateOf {
             val layout = gridState.layoutInfo
             val last = layout.visibleItemsInfo.lastOrNull()?.index
@@ -96,7 +98,6 @@ fun CatalogScreen(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(orderOptions) { (value, label) ->
                         CatalogChip(label, state.ordering == value) {
-                            gridState.requestScrollToItem(0)
                             viewModel.setOrdering(value)
                         }
                     }
@@ -106,13 +107,11 @@ fun CatalogScreen(
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item {
                             CatalogChip("Todas", state.selectedCategory == null) {
-                                gridState.requestScrollToItem(0)
                                 viewModel.setCategory(null)
                             }
                         }
                         items(state.categories, key = { it.id }) { category ->
                             CatalogChip(category.name, state.selectedCategory == category.id) {
-                                gridState.requestScrollToItem(0)
                                 viewModel.setCategory(category.id)
                             }
                         }
@@ -143,7 +142,11 @@ fun CatalogScreen(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 items(state.products, key = { it.id }) { product ->
-                    ProductCard(product = product, onClick = { onProductClick(product.id) })
+                    ProductCard(
+                        product = product,
+                        onClick = { onProductClick(product.id) },
+                        onAddToCart = { onAddToCart(product) },
+                    )
                 }
                 if (state.isLoadingMore) {
                     item(span = { GridItemSpan(2) }) {

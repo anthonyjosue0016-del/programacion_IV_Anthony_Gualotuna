@@ -7,8 +7,6 @@ import com.gualotuna.shopapp.data.remote.parseApiError
 import com.gualotuna.shopapp.domain.model.Category
 import com.gualotuna.shopapp.domain.model.CategoryPayload
 import com.gualotuna.shopapp.domain.repository.CategoryRepository
-import kotlinx.coroutines.CancellationException
-import retrofit2.Response
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,7 +15,15 @@ class CategoryRepositoryImpl @Inject constructor(
     private val api: CategoryApi,
 ) : CategoryRepository {
     override suspend fun getCategories(): Result<List<Category>> = request {
-        api.getCategories().requireBody().results.map { it.toDomain() }
+        val categories = mutableMapOf<Int, Category>()
+        var page = 1
+        while (true) {
+            val result = api.getCategories(page++).requireBody()
+            val previousSize = categories.size
+            result.results.forEach { categories[it.id] = it.toDomain() }
+            if (result.next == null || categories.size == previousSize || categories.size >= result.count) break
+        }
+        categories.values.toList()
     }
 
     override suspend fun getCategory(id: Int): Result<Category> = request {
@@ -36,12 +42,4 @@ class CategoryRepositoryImpl @Inject constructor(
         val response = api.deleteCategory(id)
         if (!response.isSuccessful) throw parseApiError(response.code(), response.errorBody())
     }
-
-    private fun <T : Any> Response<T>.requireBody(): T {
-        if (!isSuccessful) throw parseApiError(code(), errorBody())
-        return checkNotNull(body()) { "ShopAPI devolvió una respuesta vacía." }
-    }
-
-    private inline fun <T> request(block: () -> T): Result<T> =
-        runCatching(block).onFailure { if (it is CancellationException) throw it }
 }

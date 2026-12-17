@@ -9,8 +9,6 @@ import com.gualotuna.shopapp.domain.model.Product
 import com.gualotuna.shopapp.domain.model.ProductFilters
 import com.gualotuna.shopapp.domain.model.ProductPayload
 import com.gualotuna.shopapp.domain.repository.ProductRepository
-import kotlinx.coroutines.CancellationException
-import retrofit2.Response
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -65,12 +63,4 @@ class ProductRepositoryImpl @Inject constructor(
             "out_of_stock" to stats.outOfStock,
         )
     }
-
-    private fun <T : Any> Response<T>.requireBody(): T {
-        if (!isSuccessful) throw parseApiError(code(), errorBody())
-        return checkNotNull(body()) { "ShopAPI devolvió una respuesta vacía." }
-    }
-
-    private inline fun <T> request(block: () -> T): Result<T> =
-        runCatching(block).onFailure { if (it is CancellationException) throw it }
 }

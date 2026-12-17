@@ -11,10 +11,11 @@ import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface CategoryApi {
     @GET("categories/")
-    suspend fun getCategories(): Response<PaginatedDto<CategoryDto>>
+    suspend fun getCategories(@Query("page") page: Int = 1): Response<PaginatedDto<CategoryDto>>
 
     @GET("categories/{id}/")
     suspend fun getCategory(@Path("id") id: Int): Response<CategoryDto>

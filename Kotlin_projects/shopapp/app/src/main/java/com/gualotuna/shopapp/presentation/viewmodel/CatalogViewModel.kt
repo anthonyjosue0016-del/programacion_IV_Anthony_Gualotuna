@@ -60,7 +60,15 @@ class CatalogViewModel @Inject constructor(
         productsJob?.cancel()
         val page = if (reset) 1 else current.page
         _state.update {
-            it.copy(isLoading = reset, isLoadingMore = !reset, error = null, page = page)
+            it.copy(
+                products = if (reset) emptyList() else it.products,
+                total = if (reset) 0 else it.total,
+                hasMore = !reset && it.hasMore,
+                isLoading = reset,
+                isLoadingMore = !reset,
+                error = null,
+                page = page,
+            )
         }
         productsJob = viewModelScope.launch {
             if (debounce) delay(400)
@@ -104,8 +112,8 @@ class CatalogViewModel @Inject constructor(
         fetchProducts(reset = true, debounce = true)
     }
 
-    fun setCategory(id: Int?) {
-        _state.update { it.copy(selectedCategory = id) }
+    fun setCategory(id: Int?, clearSearch: Boolean = false) {
+        _state.update { it.copy(selectedCategory = id, search = if (clearSearch) "" else it.search) }
         load()
     }
 
