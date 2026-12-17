@@ -2,8 +2,10 @@ package com.gualotuna.shopapp.di
 
 import com.gualotuna.shopapp.data.repository.AuthRepositoryImpl
 import com.gualotuna.shopapp.data.repository.CategoryRepositoryImpl
+import com.gualotuna.shopapp.data.repository.ProductRepositoryImpl
 import com.gualotuna.shopapp.domain.repository.AuthRepository
 import com.gualotuna.shopapp.domain.repository.CategoryRepository
+import com.gualotuna.shopapp.domain.repository.ProductRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -20,4 +22,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindCategoryRepository(impl: CategoryRepositoryImpl): CategoryRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindProductRepository(impl: ProductRepositoryImpl): ProductRepository
 }

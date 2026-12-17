@@ -29,6 +29,7 @@ fun LoginScreen(
     onLoginSuccess: (isStaff: Boolean) -> Unit,
     onNavigateToRegister: () -> Unit,
     viewModel: AuthViewModel = hiltViewModel(),
+    onExploreStore: (() -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var username by rememberSaveable { mutableStateOf("") }
@@ -80,6 +81,15 @@ fun LoginScreen(
             isLoading = isLoading,
             enabled = username.isNotBlank() && password.isNotBlank(),
         )
+        if (onExploreStore != null) {
+            TextButton(
+                onClick = onExploreStore,
+                enabled = !isLoading,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            ) {
+                Text("Explorar tienda")
+            }
+        }
     }
 }
 
